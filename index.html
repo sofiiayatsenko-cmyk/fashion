@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fashion Store</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0f0f12;
+  color:white;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  padding:20px;
+  background:#15151b;
+  align-items:center;
+}
+
+.cart-icon{
+  position:relative;
+  cursor:pointer;
+}
+
+.cart-count{
+  position:absolute;
+  top:-8px;
+  right:-10px;
+  background:red;
+  border-radius:50%;
+  font-size:12px;
+  padding:2px 6px;
+}
+
+/* SCREENS */
+.screen{
+  display:none;
+  padding:20px;
+}
+
+.active{
+  display:block;
+}
+
+/* SHOP */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:#1c1c24;
+  border-radius:12px;
+  overflow:hidden;
+  animation:fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.card img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+}
+
+.card h3,p{
+  margin:10px;
+}
+
+/* + BUTTON */
+.btn{
+  margin:10px;
+  width:calc(100% - 20px);
+  height:45px;
+  border:none;
+  border-radius:10px;
+  background:#6c5ce7;
+  color:white;
+  font-size:24px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.btn:hover{
+  transform:scale(1.05);
+}
+
+/* CART */
+.item{
+  background:#1c1c24;
+  margin-bottom:15px;
+  padding:10px;
+  border-radius:12px;
+}
+
+.item img{
+  width:100%;
+  border-radius:10px;
+}
+
+.delete{
+  width:100%;
+  padding:10px;
+  border:none;
+  margin-top:8px;
+  border-radius:10px;
+  background:#d63031;
+  color:white;
+  cursor:pointer;
+}
+
+/* READ MORE */
+.read{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#00b894;
+  color:white;
+  font-weight:bold;
+  font-size:16px;
+  margin-top:15px;
+  cursor:pointer;
+}
+
+/* RESULT */
+.result{
+  text-align:center;
+  margin-top:120px;
+}
+
+.big-check{
+  font-size:90px;
+  color:#00ff9d;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>Fashion Store</h2>
+
+  <div class="cart-icon" onclick="openCart()">
+    <i class="fa-solid fa-cart-shopping"></i>
+    <div class="cart-count" id="count">0</div>
+  </div>
+</header>
+
+<!-- SHOP -->
+<div id="shop" class="screen active">
+  <div class="grid">
+
+    <div class="card">
+      <img src="https://img.magnific.com/free-psd/grey-knit-sweater-mens-fashion-winter-apparel-casual-wear-soft-texture-comfortable-clothing_191095-84711.jpg">
+      <h3>Grey Sweater</h3>
+      <p>Soft winter style</p>
+      <button class="btn" onclick="add('Grey Sweater','https://img.magnific.com/free-psd/grey-knit-sweater-mens-fashion-winter-apparel-casual-wear-soft-texture-comfortable-clothing_191095-84711.jpg')">
+        +
+      </button>
+    </div>
+
+    <div class="card">
+      <img src="https://ir.ozone.ru/s3/cms/36/t48/c250/480_480_6_sport_odezhda.jpg">
+      <h3>Sport Outfit</h3>
+      <p>Active wear</p>
+      <button class="btn" onclick="add('Sport Outfit','https://ir.ozone.ru/s3/cms/36/t48/c250/480_480_6_sport_odezhda.jpg')">
+        +
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="screen">
+  <h2>Cart</h2>
+  <div id="items"></div>
+
+  <!-- KEEP READ MORE -->
+  <button class="read" onclick="openResult()">READ MORE</button>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen result">
+  <div class="big-check">✔</div>
+  <h2>Completed</h2>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+/* COUNT */
+function updateCount(){
+  document.getElementById("count").innerText = cart.length;
+}
+updateCount();
+
+/* ADD ITEM */
+function add(name,img){
+  cart.push({name,img});
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCount();
+}
+
+/* OPEN CART */
+function openCart(){
+  switchScreen("cart");
+  renderCart();
+}
+
+/* RENDER CART */
+function renderCart(){
+  const box = document.getElementById("items");
+  box.innerHTML = "";
+
+  cart.forEach((item,i)=>{
+    const div = document.createElement("div");
+    div.className = "item";
+
+    div.innerHTML = `
+      <img src="${item.img}">
+      <h3>${item.name}</h3>
+      <button class="delete" onclick="removeItem(${i})">Delete</button>
+    `;
+
+    box.appendChild(div);
+  });
+}
+
+/* DELETE */
+function removeItem(i){
+  cart.splice(i,1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCount();
+  renderCart();
+}
+
+/* RESULT + CONFETTI RAIN */
+function openResult(){
+  switchScreen("result");
+
+  let duration = 3000;
+  let end = Date.now() + duration;
+
+  (function frame(){
+    confetti({
+      particleCount: 6,
+      angle: 90,
+      spread: 120,
+      origin: { x: Math.random(), y: 0 },
+      startVelocity: 30
+    });
+
+    if(Date.now() < end){
+      requestAnimationFrame(frame);
+    }
+  })();
+}
+
+/* SCREEN SWITCH */
+function switchScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+</script>
+
+</body>
+</html>
